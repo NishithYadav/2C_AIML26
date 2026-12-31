@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme Switcher & Color Palette Generator</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Theme Switcher & Color Palette Generator</h1>
+            <p class="subtitle">Toggle dark/light theme and generate random harmonious hex palettes.</p>
+            
+    <div class="row">
+        <button id="toggleTheme">Toggle Dark / Light Theme</button>
+        <button id="generate" class="secondary">Generate New Palette</button>
+    </div>
+    <div id="swatches" class="grid-3"></div>
+    <p id="copied" class="output">Click any swatch to copy its HEX code.</p>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const swatchesEl = document.getElementById("swatches");
+    const copiedEl = document.getElementById("copied");
+    function randHex() { return "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0"); }
+    function hslToHex(h, s, l) {
+        s /= 100; l /= 100;
+        const k = (n) => (n + h / 30) % 12;
+        const a = s * Math.min(l, 1 - l);
+        const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+        return "#" + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
+    }
+    function generate() {
+        const base = Math.floor(Math.random() * 360);
+        const colors = [0, 30, 60, 180, 210, 330].map((offset) => hslToHex((base + offset) % 360, 72, 55));
+        colors[0] = randHex();
+        swatchesEl.innerHTML = "";
+        for (const hex of colors) {
+            const btn = document.createElement("button");
+            btn.className = "card-inset";
+            btn.style.cssText = `background:${hex}; color:#0b1220; min-height:90px; font-weight:700;`;
+            btn.textContent = hex.toUpperCase();
+            btn.addEventListener("click", async () => {
+                try { await navigator.clipboard.writeText(hex.toUpperCase()); } catch {}
+                copiedEl.textContent = `Copied ${hex.toUpperCase()}!`;
+                copiedEl.className = "output success";
+            });
+            swatchesEl.appendChild(btn);
+        }
+    }
+    document.getElementById("toggleTheme").addEventListener("click", () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    });
+    document.getElementById("generate").addEventListener("click", generate);
+    generate();
+    
+    </script>
+</body>
+</html>

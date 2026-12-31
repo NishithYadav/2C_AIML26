@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker & SVG Chart</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Expense Tracker & SVG Chart</h1>
+            <p class="subtitle">Track expenses by category with automatic totals and bar chart.</p>
+            
+    <form id="expForm" class="row">
+        <input id="desc" type="text" placeholder="Description" required>
+        <input id="amt" type="number" placeholder="Amount (₹)" min="1" required style="width:130px;">
+        <select id="cat">
+            <option>Food</option><option>Transport</option><option>Study</option><option>Fun</option>
+        </select>
+        <button type="submit">Add</button>
+    </form>
+    <p id="totalOut" class="output"></p>
+    <svg id="chart" viewBox="0 0 600 180" style="width:100%; background:var(--surface-2); border-radius:8px; border:1px solid var(--border);"></svg>
+    <ul id="expList" class="log-list"></ul>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const items = [
+        { desc: "JavaScript Book", amt: 650, cat: "Study" },
+        { desc: "Lunch", amt: 220, cat: "Food" },
+        { desc: "Metro Pass", amt: 400, cat: "Transport" }
+    ];
+    function render() {
+        const total = items.reduce((s, x) => s + x.amt, 0);
+        document.getElementById("totalOut").textContent = `Total Spent: ₹${total.toLocaleString("en-IN")} across ${items.length} item(s)`;
+        const byCat = {};
+        items.forEach((x) => { byCat[x.cat] = (byCat[x.cat] || 0) + x.amt; });
+        const cats = ["Food", "Transport", "Study", "Fun"];
+        const max = Math.max(1, ...cats.map((c) => byCat[c] || 0));
+        const svg = document.getElementById("chart");
+        svg.innerHTML = cats.map((c, i) => {
+            const val = byCat[c] || 0;
+            const h = Math.round((val / max) * 110);
+            const x = 40 + i * 140;
+            return `<rect x="${x}" y="${140-h}" width="80" height="${h}" rx="6" fill="#38bdf8"></rect>
+                    <text x="${x+40}" y="162" text-anchor="middle" fill="#cbd5e1" font-size="13">${c}</text>
+                    <text x="${x+40}" y="${132-h}" text-anchor="middle" fill="#e2e8f0" font-size="12">₹${val}</text>`;
+        }).join("");
+        document.getElementById("expList").innerHTML = items.map((x) => `<li>${x.cat} — ${x.desc}: ₹${x.amt}</li>`).join("");
+    }
+    document.getElementById("expForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        items.unshift({ desc: desc.value.trim(), amt: Number(amt.value), cat: cat.value });
+        e.target.reset(); render();
+    });
+    render();
+    
+    </script>
+</body>
+</html>

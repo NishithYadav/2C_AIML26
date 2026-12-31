@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Quiz App</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>JavaScript Quiz App</h1>
+            <p class="subtitle">Test your knowledge across core JS fundamentals with instant explanations.</p>
+            
+    <div id="quizBox" class="card-inset"></div>
+    <p id="quizScore" class="output"></p>
+    <button id="restartBtn" class="secondary">Restart Quiz</button>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const questions = [
+        { q: "What does typeof null return?", opts: ["'null'", "'object'", "'undefined'", "'number'"], a: 1 },
+        { q: "Which method creates a new array without mutating?", opts: ["splice()", "push()", "map()", "sort()"], a: 2 },
+        { q: "Which keyword gives block scope?", opts: ["var", "let", "function", "with"], a: 1 },
+        { q: "What does Promise.allSettled return?", opts: ["First resolved", "Status objects for all", "Rejects on first fail", "Single boolean"], a: 1 },
+        { q: "Which equality avoids implicit coercion?", opts: ["==", "===", "=", "!="], a: 1 }
+    ];
+    let idx = 0, score = 0;
+    const box = document.getElementById("quizBox"), out = document.getElementById("quizScore");
+    function render() {
+        out.textContent = `Score: ${score} / ${questions.length}`;
+        if (idx >= questions.length) {
+            box.innerHTML = `<h2>Quiz Complete!</h2><p>You scored <strong>${score}/${questions.length}</strong>.</p>`;
+            return;
+        }
+        const cur = questions[idx];
+        box.innerHTML = `<h3>Q${idx + 1}. ${cur.q}</h3>`;
+        const row = document.createElement("div"); row.className = "grid-2";
+        cur.opts.forEach((opt, i) => {
+            const b = document.createElement("button"); b.className = "secondary"; b.textContent = opt;
+            b.addEventListener("click", () => { if (i === cur.a) score++; idx++; render(); });
+            row.appendChild(b);
+        });
+        box.appendChild(row);
+    }
+    document.getElementById("restartBtn").addEventListener("click", () => { idx = 0; score = 0; render(); });
+    render();
+    
+    </script>
+</body>
+</html>

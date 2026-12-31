@@ -3,29 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Display Full Name</title>
+    <link rel="stylesheet" href="demos/styles/shared.css">
 </head>
 <body>
-    <button onclick="displayName()">Display</button>
-
-    
-    <p id="output"></p>
+    <main class="container">
+        <div class="card">
+            <h1>Display Full Name</h1>
+            <p class="subtitle">Uses modular helper functions and modern event listeners.</p>
+            <div class="grid-2">
+                <label>First Name
+                    <input type="text" id="firstName" value="Nishith" placeholder="First name">
+                </label>
+                <label>Last Name
+                    <input type="text" id="lastName" value="Yadav" placeholder="Last name">
+                </label>
+            </div>
+            <div class="row">
+                <button type="button" id="displayBtn">Display Name</button>
+                <button type="button" id="resetBtn" class="secondary">Reset</button>
+            </div>
+            <p id="output" class="output" aria-live="polite"></p>
+            <a class="back-link" href="index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
 
     <script>
-        function F(FN) {  
-            return FN;
-        }
-        function L(LN) {
-            return LN;
-        }
-        function displayName() {
-            let firstname = F("Nishith");
-            let lastname = L("Yadav");
-            
-        
-            document.getElementById("output").innerText = "My name is " + firstname + " " + lastname;
-        }
-    </script>
+        const normalizePart = (value) => value.trim().replace(/\s+/g, " ");
+        const formatFullName = (first, last) => [first, last].map(normalizePart).filter(Boolean).join(" ");
 
+        const firstInput = document.getElementById("firstName");
+        const lastInput = document.getElementById("lastName");
+        const output = document.getElementById("output");
+
+        function renderName() {
+            const fullName = formatFullName(firstInput.value, lastInput.value);
+            if (!fullName) {
+                output.textContent = "Please enter at least a first or last name.";
+                output.className = "output error";
+                return;
+            }
+            output.textContent = `My name is ${fullName}`;
+            output.className = "output success";
+        }
+
+        document.getElementById("displayBtn").addEventListener("click", renderName);
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            firstInput.value = "Nishith";
+            lastInput.value = "Yadav";
+            renderName();
+        });
+    </script>
 </body>
 </html>

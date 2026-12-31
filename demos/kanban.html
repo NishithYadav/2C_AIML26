@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board (Drag & Drop)</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Kanban Board (Drag & Drop)</h1>
+            <p class="subtitle">HTML5 Drag and Drop API across To Do, In Progress, and Done columns.</p>
+            
+    <form id="cardForm" class="row">
+        <input id="cardTitle" type="text" placeholder="New task card..." style="flex:1;" required>
+        <button type="submit">Add Card</button>
+    </form>
+    <div class="grid-3">
+        <div class="card-inset col" data-col="todo"><h3>To Do</h3></div>
+        <div class="card-inset col" data-col="doing"><h3>In Progress</h3></div>
+        <div class="card-inset col" data-col="done"><h3>Done</h3></div>
+    </div>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    let dragged = null;
+    function makeCard(text) {
+        const el = document.createElement("div");
+        el.textContent = text; el.draggable = true;
+        el.style.cssText = "padding:10px;margin:8px 0;background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:grab;";
+        el.addEventListener("dragstart", () => { dragged = el; el.style.opacity = "0.5"; });
+        el.addEventListener("dragend", () => { dragged = null; el.style.opacity = "1"; });
+        return el;
+    }
+    document.querySelectorAll(".col").forEach((col) => {
+        col.addEventListener("dragover", (e) => { e.preventDefault(); col.style.borderColor = "var(--accent)"; });
+        col.addEventListener("dragleave", () => { col.style.borderColor = "var(--border)"; });
+        col.addEventListener("drop", (e) => { e.preventDefault(); col.style.borderColor = "var(--border)"; if (dragged) col.appendChild(dragged); });
+    });
+    const todo = document.querySelector('[data-col="todo"]');
+    ["Review closures", "Practice async/await", "Write unit tests"].forEach((t) => todo.appendChild(makeCard(t)));
+    document.getElementById("cardForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("cardTitle");
+        if (!inp.value.trim()) return;
+        todo.appendChild(makeCard(inp.value.trim())); inp.value = "";
+    });
+    
+    </script>
+</body>
+</html>

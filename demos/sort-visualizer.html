@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Algorithm Visualizer</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Sorting Algorithm Visualizer</h1>
+            <p class="subtitle">Watch Bubble Sort and Insertion Sort animate step by step.</p>
+            
+    <div class="row">
+        <button id="shuffleBtn" class="secondary">Shuffle</button>
+        <button id="bubbleBtn">Bubble Sort</button>
+        <button id="insertBtn">Insertion Sort</button>
+    </div>
+    <div id="bars" style="display:flex;align-items:flex-end;gap:4px;height:220px;padding:12px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border);"></div>
+    <p id="sortMsg" class="output">Ready.</p>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    let arr = [], busy = false;
+    const barsEl = document.getElementById("bars"), msgEl = document.getElementById("sortMsg");
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    function shuffle() {
+        if (busy) return;
+        arr = Array.from({ length: 28 }, () => Math.floor(Math.random() * 90) + 10);
+        render(); msgEl.textContent = "Shuffled.";
+    }
+    function render(hi = []) {
+        barsEl.innerHTML = arr.map((v, i) => `<div style="flex:1;height:${v*2}px;border-radius:4px 4px 0 0;background:${hi.includes(i) ? '#f59e0b' : '#38bdf8'};"></div>`).join("");
+    }
+    async function runBubble() {
+        if (busy) return; busy = true; msgEl.textContent = "Running Bubble Sort...";
+        for (let i = 0; i < arr.length; i++) {
+            for (let j = 0; j < arr.length - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) { [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]]; render([j, j + 1]); await sleep(20); }
+            }
+        }
+        render(); msgEl.textContent = "Bubble Sort complete!"; busy = false;
+    }
+    async function runInsert() {
+        if (busy) return; busy = true; msgEl.textContent = "Running Insertion Sort...";
+        for (let i = 1; i < arr.length; i++) {
+            let j = i;
+            while (j > 0 && arr[j - 1] > arr[j]) { [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]]; render([j - 1, j]); await sleep(25); j--; }
+        }
+        render(); msgEl.textContent = "Insertion Sort complete!"; busy = false;
+    }
+    document.getElementById("shuffleBtn").addEventListener("click", shuffle);
+    document.getElementById("bubbleBtn").addEventListener("click", runBubble);
+    document.getElementById("insertBtn").addEventListener("click", runInsert);
+    shuffle();
+    
+    </script>
+</body>
+</html>

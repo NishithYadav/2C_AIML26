@@ -1,22 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Register</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form</title>
+    <link rel="stylesheet" href="demos/styles/shared.css">
 </head>
 <body>
+    <main class="container">
+        <div class="card">
+            <h1>Registration Form</h1>
+            <p class="subtitle">Client-side validation for email, password match, and 10-digit mobile number.</p>
+            <form id="registerForm" novalidate>
+                <label>Full Name
+                    <input type="text" id="name" placeholder="Name" required>
+                </label>
+                <label>Email
+                    <input type="email" id="email" placeholder="Email" required>
+                </label>
+                <label>Password
+                    <input type="password" id="password" placeholder="At least 8 characters" required>
+                </label>
+                <label>Confirm Password
+                    <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                </label>
+                <label>Mobile Number
+                    <input type="tel" id="mobile" placeholder="10-digit mobile number" required>
+                </label>
+                <button type="submit">Submit Registration</button>
+            </form>
+            <ul id="errors" class="error-list"></ul>
+            <p id="success" class="output" aria-live="polite"></p>
+            <a class="back-link" href="index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
 
-<form>
-  <h2>Registration form</h2>
-  <input type="text" placeholder="Name" required><br><br>
-  <input type="email" placeholder="Email" required><br><br>  
-  <input type="password" placeholder="Password" required><br><br>
-  <input type="password" placeholder="Confirm Password" required><br><br>
-  <input type="tel" placeholder="Mobile Number" required><br><br>
-  <button type="submit">Submit</button>
+    <script>
+        const form = document.getElementById("registerForm");
+        const errorsList = document.getElementById("errors");
+        const successEl = document.getElementById("success");
 
-</form>
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const mobile = document.getElementById("mobile").value.trim();
 
+            const errors = [];
+            if (name.length < 2) errors.push("Name must be at least 2 characters long.");
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.push("Enter a valid email address.");
+            if (password.length < 8) errors.push("Password must be at least 8 characters long.");
+            if (password !== confirmPassword) errors.push("Passwords do not match.");
+            if (!/^[6-9]\d{9}$|^\d{10}$/.test(mobile)) errors.push("Mobile number must be exactly 10 digits.");
+
+            errorsList.innerHTML = "";
+            if (errors.length > 0) {
+                successEl.textContent = "";
+                successEl.className = "output";
+                for (const err of errors) {
+                    const li = document.createElement("li");
+                    li.textContent = err;
+                    errorsList.appendChild(li);
+                }
+                return;
+            }
+
+            successEl.textContent = `Registration complete for ${name} (${email})!`;
+            successEl.className = "output success";
+            form.reset();
+        });
+    </script>
 </body>
 </html>
-  

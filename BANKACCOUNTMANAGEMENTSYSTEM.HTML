@@ -3,65 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Bank Account Management System</title>
+    <link rel="stylesheet" href="demos/styles/shared.css">
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>SBI Bank Account Management</h1>
+            <p class="subtitle">Interactive ES6 class demo with validation and transaction log.</p>
+            <div class="row">
+                <select id="accountSelect"></select>
+                <input type="number" id="amountInput" placeholder="Amount (₹)" min="1" step="1">
+                <button type="button" id="depositBtn">Deposit</button>
+                <button type="button" id="withdrawBtn" class="secondary">Withdraw</button>
+            </div>
+            <p id="message" class="output" aria-live="polite"></p>
+            <div id="accountsGrid" class="grid-2"></div>
+            <h3>Transaction Log</h3>
+            <ul id="txLog" class="log-list"></ul>
+            <a class="back-link" href="index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+
     <script>
-    class BankAccount {
-        static accountCount = 0;
+        class BankAccount {
+            static accountCount = 0;
 
-        constructor(accountNo, holderName, balance) {
-            this.accountNo = accountNo;
-            this.holderName = holderName;
-            this.balance = balance;
-            BankAccount.accountCount++;
-        }
+            constructor(accountNo, holderName, balance) {
+                this.accountNo = accountNo;
+                this.holderName = holderName;
+                this.balance = balance;
+                BankAccount.accountCount++;
+            }
 
-        deposit(amount) {
-            this.balance += amount;
-            console.log(`₹${amount} deposited successfully`);
-        }
+            deposit(amount) {
+                if (!Number.isFinite(amount) || amount <= 0) {
+                    return { ok: false, message: "Deposit amount must be greater than zero." };
+                }
+                this.balance += amount;
+                return { ok: true, message: `₹${amount} deposited to #${this.accountNo} (${this.holderName}).` };
+            }
 
-        withdraw(amount) {
-            if (amount > this.balance) {
-                console.log("Withdrawal failed: Insufficient balance");
-            } else {
+            withdraw(amount) {
+                if (!Number.isFinite(amount) || amount <= 0) {
+                    return { ok: false, message: "Withdrawal amount must be greater than zero." };
+                }
+                if (amount > this.balance) {
+                    return { ok: false, message: `Withdrawal failed on #${this.accountNo}: Insufficient balance.` };
+                }
                 this.balance -= amount;
-                console.log(`₹${amount} withdrawn successfully`);
+                return { ok: true, message: `₹${amount} withdrawn from #${this.accountNo} (${this.holderName}).` };
             }
         }
 
-        displayBalance() {
-            console.log(`Account No: ${this.accountNo}`);
-            console.log(`Holder Name: ${this.holderName}`);
-            console.log(`Balance: ₹${this.balance}`);
-            console.log("");
+        const accounts = [
+            new BankAccount(101, "Nishith", 5000),
+            new BankAccount(102, "Tatsat", 3000)
+        ];
+
+        const selectEl = document.getElementById("accountSelect");
+        const gridEl = document.getElementById("accountsGrid");
+        const msgEl = document.getElementById("message");
+        const logEl = document.getElementById("txLog");
+
+        function render() {
+            const selected = selectEl.value || String(accounts[0].accountNo);
+            selectEl.innerHTML = accounts
+                .map((a) => `<option value="${a.accountNo}" ${String(a.accountNo) === selected ? "selected" : ""}>#${a.accountNo} — ${a.holderName}</option>`)
+                .join("");
+
+            gridEl.innerHTML = accounts
+                .map((a) => `<div class="card-inset"><strong>#${a.accountNo} — ${a.holderName}</strong><p class="big-num">₹${a.balance.toLocaleString("en-IN")}</p></div>`)
+                .join("");
         }
 
-        static bankInfo() {
-            console.log("Bank Name: SBI Bank");
-            console.log("General Information: Safe and secure banking services.");
-            console.log("");
+        function perform(type) {
+            const accNo = Number(selectEl.value);
+            const amount = Number(document.getElementById("amountInput").value);
+            const account = accounts.find((a) => a.accountNo === accNo);
+            const res = type === "deposit" ? account.deposit(amount) : account.withdraw(amount);
+            msgEl.textContent = res.message;
+            msgEl.className = `output ${res.ok ? "success" : "error"}`;
+            const li = document.createElement("li");
+            li.textContent = `[${new Date().toLocaleTimeString()}] ${res.message}`;
+            logEl.prepend(li);
+            render();
         }
-    }
 
-    BankAccount.bankInfo();
-
-    const account1 = new BankAccount(101, "nishith", 5000);
-    const account2 = new BankAccount(102, "tatsat", 3000);
-
-    console.log("Account 1:");
-    account1.displayBalance();
-    account1.deposit(2000);
-    account1.withdraw(1000);
-    account1.displayBalance();
-
-    console.log("Account 2:");
-    account2.displayBalance();
-    account2.deposit(1000);
-    account2.withdraw(5000);
-    account2.displayBalance();
-</script>
-</head>
-<body>
-    
+        document.getElementById("depositBtn").addEventListener("click", () => perform("deposit"));
+        document.getElementById("withdrawBtn").addEventListener("click", () => perform("withdraw"));
+        render();
+    </script>
 </body>
 </html>

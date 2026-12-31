@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List (localStorage)</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Todo List (localStorage)</h1>
+            <p class="subtitle">Create, toggle, filter, and persist tasks in the browser.</p>
+            
+    <form id="todoForm" class="row">
+        <input id="todoInput" type="text" placeholder="Add a new task..." style="flex:1;" required>
+        <button type="submit">Add</button>
+    </form>
+    <div class="row">
+        <button type="button" data-filter="all" class="secondary">All</button>
+        <button type="button" data-filter="active" class="secondary">Active</button>
+        <button type="button" data-filter="done" class="secondary">Completed</button>
+        <button type="button" id="clearDone" class="danger">Clear Completed</button>
+    </div>
+    <p id="stats" class="muted"></p>
+    <ul id="todoList" class="log-list"></ul>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const KEY = "2c_aiml26_todos";
+    let todos = JSON.parse(localStorage.getItem(KEY) || "[]");
+    let filter = "all";
+    const listEl = document.getElementById("todoList");
+    const statsEl = document.getElementById("stats");
+    function save() { localStorage.setItem(KEY, JSON.stringify(todos)); }
+    function render() {
+        listEl.innerHTML = "";
+        const visible = todos.filter((t) => filter === "all" || (filter === "done" ? t.done : !t.done));
+        for (const t of visible) {
+            const li = document.createElement("li");
+            li.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px;";
+            const label = document.createElement("label");
+            label.style.cssText = "flex-direction:row; align-items:center; gap:8px; margin:0; cursor:pointer; color:var(--text);";
+            const cb = document.createElement("input");
+            cb.type = "checkbox"; cb.checked = t.done;
+            cb.addEventListener("change", () => { t.done = cb.checked; save(); render(); });
+            const span = document.createElement("span");
+            span.textContent = t.text;
+            if (t.done) span.style.textDecoration = "line-through";
+            label.append(cb, span);
+            const del = document.createElement("button");
+            del.textContent = "Delete"; del.className = "secondary";
+            del.addEventListener("click", () => { todos = todos.filter((x) => x.id !== t.id); save(); render(); });
+            li.append(label, del);
+            listEl.appendChild(li);
+        }
+        const remaining = todos.filter((t) => !t.done).length;
+        statsEl.textContent = `${todos.length} total · ${remaining} active · ${todos.length - remaining} completed`;
+    }
+    document.getElementById("todoForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("todoInput");
+        const text = input.value.trim();
+        if (!text) return;
+        todos.push({ id: Date.now(), text, done: false });
+        input.value = ""; save(); render();
+    });
+    document.querySelectorAll("[data-filter]").forEach((btn) =>
+        btn.addEventListener("click", () => { filter = btn.dataset.filter; render(); })
+    );
+    document.getElementById("clearDone").addEventListener("click", () => {
+        todos = todos.filter((t) => !t.done); save(); render();
+    });
+    render();
+    
+    </script>
+</body>
+</html>

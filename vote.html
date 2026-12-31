@@ -1,28 +1,51 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voting Eligibility</title>
+    <link rel="stylesheet" href="demos/styles/shared.css">
 </head>
-
 <body>
-
-    <input type="button" onclick="info()" value="Result">
+    <main class="container">
+        <div class="card">
+            <h1>Voting Eligibility Checker</h1>
+            <p class="subtitle">Enter your age to check whether you are eligible to vote (18+).</p>
+            <div class="row">
+                <input type="number" id="ageInput" placeholder="Enter your age" min="0" max="130">
+                <button type="button" id="checkBtn">Check Eligibility</button>
+            </div>
+            <p id="result" class="output" aria-live="polite"></p>
+            <a class="back-link" href="index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
 
     <script>
-        function info() {
-            let age = parseInt(prompt("Enter your age"));
+        function checkEligibility() {
+            const raw = document.getElementById("ageInput").value.trim();
+            const result = document.getElementById("result");
+            const age = Number(raw);
+
+            if (!raw || Number.isNaN(age) || age < 0 || age > 130) {
+                result.textContent = "Please enter a valid age between 0 and 130.";
+                result.className = "output error";
+                return;
+            }
 
             if (age >= 18) {
-                alert("You are eligible to vote");
+                result.textContent = `Age ${age}: You are eligible to vote.`;
+                result.className = "output success";
             } else {
-                alert("You are not eligible to vote");
+                const yearsLeft = 18 - Math.floor(age);
+                result.textContent = `Age ${age}: You are not eligible to vote (${yearsLeft} year(s) remaining).`;
+                result.className = "output warning";
             }
         }
-    </script>
 
+        document.getElementById("checkBtn").addEventListener("click", checkEligibility);
+        document.getElementById("ageInput").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") checkEligibility();
+        });
+    </script>
 </body>
 </html>
-```

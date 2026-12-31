@@ -1,36 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reverse Number</title>
+    <link rel="stylesheet" href="demos/styles/shared.css">
 </head>
-
-<body style="font-family:Arial; background-color:#bb7854; text-align:center; margin-top:100px;">
-
-    <div style="width:300px; margin:auto; padding:20px; border:2px solid #c37792; border-radius:10px; background:white;">
-
-        <h2 style="color:blue;">Reverse Number</h2>
-
-        <input type="number" id="num" placeholder="Enter Number"
-        style="padding:8px; width:80%; border:1px solid gray; border-radius:5px;">
-
-        <br><br>
-
-        <button onclick="reverseNum()"
-        style="padding:8px 20px; background:blue; color:white; border:none; border-radius:5px; cursor:pointer;">
-            Reverse
-        </button>
-
-        <h3 id="result" style="color:green;"></h3>
-
-    </div>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Reverse Number &amp; Palindrome Checker</h1>
+            <p class="subtitle">Supports positive integers, negative numbers, and leading zero reporting.</p>
+            <div class="row">
+                <input type="number" id="num" placeholder="Enter an integer" step="1">
+                <button type="button" id="reverseBtn">Reverse</button>
+            </div>
+            <p id="result" class="output" aria-live="polite"></p>
+            <p id="palindrome" class="muted"></p>
+            <a class="back-link" href="index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
 
     <script>
-        function reverseNum() {
-            let n = document.getElementById("num").value;
-            let rev = n.split("").reverse().join("");
-            document.getElementById("result").innerHTML = "Reverse: " + rev;
+        function reverseInteger(value) {
+            const trimmed = value.trim();
+            if (!trimmed || !/^-?\d+$/.test(trimmed)) return null;
+            const isNegative = trimmed.startsWith("-");
+            const digits = isNegative ? trimmed.slice(1) : trimmed;
+            const reversedDigits = digits.split("").reverse().join("");
+            const normalized = reversedDigits.replace(/^0+/, "") || "0";
+            return {
+                raw: (isNegative ? "-" : "") + reversedDigits,
+                numeric: (isNegative && normalized !== "0" ? "-" : "") + normalized,
+                isPalindrome: digits === reversedDigits
+            };
         }
-    </script>
 
+        function handleReverse() {
+            const input = document.getElementById("num").value;
+            const result = document.getElementById("result");
+            const palindrome = document.getElementById("palindrome");
+            const res = reverseInteger(input);
+
+            if (!res) {
+                result.textContent = "Please enter a valid integer.";
+                result.className = "output error";
+                palindrome.textContent = "";
+                return;
+            }
+
+            result.textContent = `Reverse: ${res.numeric} (digit-by-digit: ${res.raw})`;
+            result.className = "output success";
+            palindrome.textContent = res.isPalindrome
+                ? "This number is a palindrome!"
+                : "This number is not a palindrome.";
+        }
+
+        document.getElementById("reverseBtn").addEventListener("click", handleReverse);
+        document.getElementById("num").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleReverse();
+        });
+    </script>
 </body>
 </html>

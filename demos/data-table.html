@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filterable & Sortable Data Table</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Filterable & Sortable Data Table</h1>
+            <p class="subtitle">Click any column header to toggle ascending/descending sort, or filter live.</p>
+            
+    <input id="search" type="text" placeholder="Search by name, track, or grade..." style="width:100%;">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th data-sort="name" style="cursor:pointer;">Name ⇅</th>
+                    <th data-sort="track" style="cursor:pointer;">Track ⇅</th>
+                    <th data-sort="score" style="cursor:pointer;">Score ⇅</th>
+                    <th data-sort="grade" style="cursor:pointer;">Grade ⇅</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+    <p id="meta" class="muted"></p>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const rows = [
+        { name: "Nishith Yadav", track: "JavaScript", score: 94, grade: "A+" },
+        { name: "Karan Sharma", track: "CSS Grid", score: 78, grade: "B" },
+        { name: "Harsh Verma", track: "Async JS", score: 86, grade: "A" },
+        { name: "Tatsat Patel", track: "DOM APIs", score: 91, grade: "A+" },
+        { name: "Aarav Mehta", track: "Algorithms", score: 82, grade: "A" },
+        { name: "Diya Nair", track: "JavaScript", score: 89, grade: "A" },
+        { name: "Riya Gupta", track: "Forms & Regex", score: 73, grade: "B" },
+        { name: "Vikram Singh", track: "Data Structures", score: 95, grade: "A+" }
+    ];
+    let sortKey = "score", sortDir = -1, query = "";
+    function render() {
+        const q = query.toLowerCase();
+        const filtered = rows
+            .filter((r) => !q || `${r.name} ${r.track} ${r.grade}`.toLowerCase().includes(q))
+            .sort((a, b) => (a[sortKey] < b[sortKey] ? -1 : a[sortKey] > b[sortKey] ? 1 : 0) * sortDir);
+        document.getElementById("tbody").innerHTML = filtered
+            .map((r) => `<tr><td>${r.name}</td><td>${r.track}</td><td>${r.score}</td><td>${r.grade}</td></tr>`).join("");
+        document.getElementById("meta").textContent = `Showing ${filtered.length} of ${rows.length} rows (sorted by ${sortKey} ${sortDir === 1 ? "asc" : "desc"})`;
+    }
+    document.getElementById("search").addEventListener("input", (e) => { query = e.target.value; render(); });
+    document.querySelectorAll("[data-sort]").forEach((th) => th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir *= -1;
+        else { sortKey = key; sortDir = 1; }
+        render();
+    }));
+    render();
+    
+    </script>
+</body>
+</html>

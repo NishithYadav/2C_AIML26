@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe (Minimax AI)</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    <style>.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:16px 0;}</style>
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Tic-Tac-Toe (Minimax AI)</h1>
+            <p class="subtitle">Play against an unbeatable minimax AI opponent.</p>
+            
+    <div id="board" class="ttt-grid"></div>
+    <p id="status" class="output">Your turn (X)</p>
+    <button id="resetBtn" class="secondary">New Game</button>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let board = Array(9).fill(null);
+    const boardEl = document.getElementById("board"), statusEl = document.getElementById("status");
+    const winner = (b) => { for (const [a,c,d] of lines) if (b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; return b.includes(null) ? null : "draw"; };
+    function minimax(b, isMax) {
+        const w = winner(b);
+        if (w === "O") return 1; if (w === "X") return -1; if (w === "draw") return 0;
+        let best = isMax ? -Infinity : Infinity;
+        for (let i = 0; i < 9; i++) {
+            if (!b[i]) {
+                b[i] = isMax ? "O" : "X";
+                const score = minimax(b, !isMax);
+                b[i] = null;
+                best = isMax ? Math.max(best, score) : Math.min(best, score);
+            }
+        }
+        return best;
+    }
+    function aiMove() {
+        let bestScore = -Infinity, move = -1;
+        for (let i = 0; i < 9; i++) {
+            if (!board[i]) {
+                board[i] = "O"; const s = minimax(board, false); board[i] = null;
+                if (s > bestScore) { bestScore = s; move = i; }
+            }
+        }
+        if (move !== -1) board[move] = "O";
+    }
+    function render() {
+        boardEl.innerHTML = "";
+        const w = winner(board);
+        board.forEach((cell, i) => {
+            const btn = document.createElement("button");
+            btn.className = "secondary"; btn.style.cssText = "height:90px;font-size:2rem;";
+            btn.textContent = cell || "";
+            btn.disabled = Boolean(cell || w);
+            btn.addEventListener("click", () => {
+                board[i] = "X";
+                if (!winner(board)) aiMove();
+                render();
+            });
+            boardEl.appendChild(btn);
+        });
+        statusEl.textContent = w === "draw" ? "It's a draw!" : w ? `${w} wins!` : "Your turn (X)";
+    }
+    document.getElementById("resetBtn").addEventListener("click", () => { board = Array(9).fill(null); render(); });
+    render();
+    
+    </script>
+</body>
+</html>

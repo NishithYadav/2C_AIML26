@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test (WPM)</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Typing Speed Test (WPM)</h1>
+            <p class="subtitle">Measure words per minute and character accuracy in real time.</p>
+            
+    <div id="prompt" class="code-box"></div>
+    <textarea id="typed" rows="4" style="width:100%; margin-top:12px;" placeholder="Start typing the sentence above..."></textarea>
+    <div class="row">
+        <button id="newBtn" class="secondary">New Sentence</button>
+    </div>
+    <p id="stats" class="output">Waiting to start...</p>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const sentences = [
+        "JavaScript powers interactive web applications across browsers and servers.",
+        "Clean functions, clear naming, and automated tests make code easier to maintain.",
+        "Promises and async await help manage asynchronous workflows without callback hell."
+    ];
+    let target = "", startAt = null;
+    const promptEl = document.getElementById("prompt"), typedEl = document.getElementById("typed"), statsEl = document.getElementById("stats");
+    function reset() {
+        target = sentences[Math.floor(Math.random() * sentences.length)];
+        promptEl.textContent = target; typedEl.value = ""; startAt = null;
+        statsEl.textContent = "Waiting to start..."; statsEl.className = "output";
+    }
+    typedEl.addEventListener("input", () => {
+        if (!startAt) startAt = Date.now();
+        const val = typedEl.value;
+        let correct = 0;
+        for (let i = 0; i < val.length; i++) if (val[i] === target[i]) correct++;
+        const mins = Math.max(0.01, (Date.now() - startAt) / 60000);
+        const wpm = Math.round((correct / 5) / mins);
+        const acc = val.length ? Math.round((correct / val.length) * 100) : 100;
+        statsEl.textContent = `WPM: ${wpm} · Accuracy: ${acc}% · Progress: ${val.length}/${target.length}`;
+        if (val === target) statsEl.className = "output success";
+    });
+    document.getElementById("newBtn").addEventListener("click", reset);
+    reset();
+    
+    </script>
+</body>
+</html>

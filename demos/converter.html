@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit & Currency Converter</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Unit & Currency Converter</h1>
+            <p class="subtitle">Instant conversion for length, weight, temperature, and sample FX rates.</p>
+            
+    <div class="row">
+        <select id="category">
+            <option value="length">Length (m / km / ft / in)</option>
+            <option value="weight">Weight (kg / g / lb)</option>
+            <option value="currency">Currency (INR / USD / EUR)</option>
+        </select>
+        <input id="value" type="number" value="1" step="any">
+        <select id="from"></select>
+        <span>&rarr;</span>
+        <select id="to"></select>
+    </div>
+    <p id="convOut" class="output success"></p>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const units = {
+        length: { m: 1, km: 1000, ft: 0.3048, in: 0.0254 },
+        weight: { kg: 1, g: 0.001, lb: 0.453592 },
+        currency: { INR: 1, USD: 84, EUR: 91 }
+    };
+    const catEl = document.getElementById("category"), fromEl = document.getElementById("from"), toEl = document.getElementById("to");
+    const valEl = document.getElementById("value"), out = document.getElementById("convOut");
+    function populate() {
+        const keys = Object.keys(units[catEl.value]);
+        fromEl.innerHTML = toEl.innerHTML = keys.map((k) => `<option>${k}</option>`).join("");
+        if (keys[1]) toEl.value = keys[1];
+        calc();
+    }
+    function calc() {
+        const map = units[catEl.value], v = Number(valEl.value) || 0;
+        const result = (v * map[fromEl.value]) / map[toEl.value];
+        out.textContent = `${v} ${fromEl.value} = ${result.toFixed(4)} ${toEl.value}`;
+    }
+    catEl.addEventListener("change", populate);
+    [valEl, fromEl, toEl].forEach((el) => el.addEventListener("input", calc));
+    populate();
+    
+    </script>
+</body>
+</html>

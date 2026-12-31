@@ -1,31 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Full Name</title>
+    <title>String Template Literals</title>
+    <link rel="stylesheet" href="demos/styles/shared.css">
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Template Literal Greeting Studio</h1>
+            <p class="subtitle">Demonstrates ES6 template strings, expressions, and live DOM updates.</p>
+            <div class="grid-2">
+                <label>First Name <input type="text" id="first" value="Nishith"></label>
+                <label>Last Name <input type="text" id="last" value="Yadav"></label>
+                <label>Role <input type="text" id="role" value="AIML Student"></label>
+                <label>Section <input type="text" id="section" value="2C_AIML26"></label>
+            </div>
+            <pre id="greeting" class="code-box"></pre>
+            <a class="back-link" href="index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
 
     <script>
-        let first = "Nishith";
-        let last = "Yadav";
+        const fullName = (first, last) => `${first.trim()} ${last.trim()}`.trim();
 
-        function FullName(First, Last) {
-            return `${First} ${Last}`;
+        function updateGreeting() {
+            const first = document.getElementById("first").value;
+            const last = document.getElementById("last").value;
+            const role = document.getElementById("role").value.trim() || "Developer";
+            const section = document.getElementById("section").value.trim() || "N/A";
+            const name = fullName(first, last) || "Guest";
+            const hour = new Date().getHours();
+            const salutation = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
+            document.getElementById("greeting").textContent =
+`${salutation}, ${name}!
+Role: ${role}
+Section: ${section}
+Characters in name: ${name.replace(/\s+/g, "").length}`;
         }
 
-        let Name = `Hello ${FullName(first, last)}`;
-
-        console.log(Name);
-        alert(Name);
+        ["first", "last", "role", "section"].forEach((id) => {
+            document.getElementById(id).addEventListener("input", updateGreeting);
+        });
+        updateGreeting();
     </script>
-</head>
-
-<body>
-
-    <h1>Full Name Program</h1>
-
 </body>
-
 </html>

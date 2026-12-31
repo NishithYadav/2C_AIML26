@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML5 Canvas Drawing Pad</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>HTML5 Canvas Drawing Pad</h1>
+            <p class="subtitle">Freehand drawing with color picker, brush width, and PNG export.</p>
+            
+    <div class="row">
+        <label style="flex-direction:row;align-items:center;gap:6px;margin:0;">Color <input id="color" type="color" value="#38bdf8"></label>
+        <label style="flex-direction:row;align-items:center;gap:6px;margin:0;">Brush <input id="size" type="range" min="1" max="24" value="4"></label>
+        <button id="clearBtn" class="danger">Clear</button>
+        <button id="saveBtn" class="secondary">Download PNG</button>
+    </div>
+    <canvas id="canvas" width="840" height="360" style="width:100%;background:#0b1220;border:1px solid var(--border);border-radius:10px;cursor:crosshair;"></canvas>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
+    const color = document.getElementById("color"), size = document.getElementById("size");
+    let drawing = false;
+    function pos(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+    }
+    canvas.addEventListener("pointerdown", (e) => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        const p = pos(e); ctx.strokeStyle = color.value; ctx.lineWidth = Number(size.value);
+        ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke();
+    });
+    window.addEventListener("pointerup", () => { drawing = false; });
+    document.getElementById("clearBtn").addEventListener("click", () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+    document.getElementById("saveBtn").addEventListener("click", () => {
+        const a = document.createElement("a"); a.download = "sketch.png"; a.href = canvas.toDataURL(); a.click();
+    });
+    
+    </script>
+</body>
+</html>

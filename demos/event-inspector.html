@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyboard & Mouse Event Inspector</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Keyboard & Mouse Event Inspector</h1>
+            <p class="subtitle">Inspect live DOM KeyboardEvent and MouseEvent properties.</p>
+            
+    <div id="pad" class="card-inset" tabindex="0" style="text-align:center; padding:40px; cursor:crosshair;">
+        Click, double-click, move the mouse, or press any key here
+    </div>
+    <div class="grid-2">
+        <pre id="keyInfo" class="code-box">Press any key...</pre>
+        <pre id="mouseInfo" class="code-box">Move or click inside the pad...</pre>
+    </div>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const keyInfo = document.getElementById("keyInfo");
+    const mouseInfo = document.getElementById("mouseInfo");
+    const pad = document.getElementById("pad");
+    window.addEventListener("keydown", (e) => {
+        keyInfo.textContent = JSON.stringify({
+            type: e.type, key: e.key, code: e.code,
+            ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, repeat: e.repeat
+        }, null, 2);
+    });
+    ["mousemove", "click", "dblclick", "contextmenu"].forEach((ev) => {
+        pad.addEventListener(ev, (e) => {
+            if (ev === "contextmenu") e.preventDefault();
+            mouseInfo.textContent = JSON.stringify({
+                type: e.type, button: e.button,
+                clientX: e.clientX, clientY: e.clientY,
+                offsetX: Math.round(e.offsetX), offsetY: Math.round(e.offsetY)
+            }, null, 2);
+        });
+    });
+    
+    </script>
+</body>
+</html>

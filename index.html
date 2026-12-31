@@ -3,26 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2C_AIML26 JavaScript Lab Hub</title>
+    <title>2C_AIML26 — JavaScript Web Dev Hub</title>
     <link rel="stylesheet" href="demos/styles/shared.css">
 </head>
 <body>
     <main class="container">
         <div class="card">
-            <h1>2C_AIML26 — JavaScript Web Dev Lab Hub</h1>
-            <p class="subtitle">Original class exercises refreshed with modern HTML5, CSS3, and JavaScript.</p>
-            <div class="grid-3">
-                <a class="demo-card" href="vote.html"><span class="badge">Basics</span><strong>Voting Eligibility</strong><p>Age validation and status output.</p></a>
-                <a class="demo-card" href="vote2.html"><span class="badge">Basics</span><strong>Voting Confirmation</strong><p>Interactive confirmation workflow.</p></a>
-                <a class="demo-card" href="reversenum.html"><span class="badge">Numbers</span><strong>Reverse Number</strong><p>Integer reversal and palindrome check.</p></a>
-                <a class="demo-card" href="displayname.html"><span class="badge">Functions</span><strong>Display Full Name</strong><p>Modular helper functions and DOM events.</p></a>
-                <a class="demo-card" href="stringtemplate.html"><span class="badge">ES6</span><strong>Template Literals</strong><p>Dynamic greeting studio.</p></a>
-                <a class="demo-card" href="registerationform.html"><span class="badge">Forms</span><strong>Registration Form</strong><p>Regex and password match validation.</p></a>
-                <a class="demo-card" href="student.html"><span class="badge">OOP</span><strong>Student Results</strong><p>ES6 class with live grade table.</p></a>
-                <a class="demo-card" href="BANKACCOUNTMANAGEMENTSYSTEM.HTML"><span class="badge">OOP</span><strong>Bank Account System</strong><p>Deposit, withdraw, and transaction log.</p></a>
-                <a class="demo-card" href="site.html"><span class="badge">DOM</span><strong>Shopping Cart</strong><p>Quantity, removal, and total calculator.</p></a>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h1>2C_AIML26 — JavaScript Web Development Hub</h1>
+                    <p class="subtitle">29 interactive browser labs, 11 JS syllabus modules, and automated Node.js unit tests.</p>
+                </div>
+                <button id="themeBtn" class="secondary" type="button">Toggle Theme</button>
             </div>
+            <div class="row">
+                <input id="search" type="text" placeholder="Search labs (e.g., canvas, regex, oop, sort)..." style="flex:1;">
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="Class Lab">Original Class Labs</option>
+                    <option value="DOM">DOM &amp; Events</option>
+                    <option value="Tools">Apps &amp; Tools</option>
+                    <option value="Games">Games &amp; Canvas</option>
+                    <option value="Async">Async &amp; Algos</option>
+                </select>
+            </div>
+            <p id="countText" class="muted"></p>
+            <div id="grid" class="grid-3"></div>
         </div>
     </main>
+    <script>
+        const demos = [
+            { title: "Voting Eligibility", cat: "Class Lab", href: "vote.html", desc: "Age validation and eligibility output." },
+            { title: "Voting Confirmation", cat: "Class Lab", href: "vote2.html", desc: "Multi-step confirm/cancel flow." },
+            { title: "Reverse Number", cat: "Class Lab", href: "reversenum.html", desc: "Integer reversal and palindrome check." },
+            { title: "Display Full Name", cat: "Class Lab", href: "displayname.html", desc: "Modular helper functions and DOM events." },
+            { title: "Template Literals", cat: "Class Lab", href: "stringtemplate.html", desc: "Dynamic ES6 greeting studio." },
+            { title: "Registration Form", cat: "Class Lab", href: "registerationform.html", desc: "Email, password match, and phone validation." },
+            { title: "Student Results", cat: "Class Lab", href: "student.html", desc: "ES6 Student class with live grade table." },
+            { title: "Bank Account System", cat: "Class Lab", href: "BANKACCOUNTMANAGEMENTSYSTEM.HTML", desc: "Deposit, withdraw, and transaction log." },
+            { title: "Shopping Cart", cat: "Class Lab", href: "site.html", desc: "Quantity, removal, and total calculator." },
+            { title: "Counter & History", cat: "DOM", href: "demos/counter.html", desc: "Stateful counter with undo and step log." },
+            { title: "Todo List", cat: "DOM", href: "demos/todo.html", desc: "Filterable tasks persisted in localStorage." },
+            { title: "Data Table", cat: "DOM", href: "demos/data-table.html", desc: "Live search and multi-column sorting." },
+            { title: "Event Inspector", cat: "DOM", href: "demos/event-inspector.html", desc: "Keyboard and mouse event telemetry." },
+            { title: "Theme & Palette", cat: "DOM", href: "demos/palette.html", desc: "Dark/light toggle and hex swatch generator." },
+            { title: "Kanban Board", cat: "DOM", href: "demos/kanban.html", desc: "HTML5 drag-and-drop task columns." },
+            { title: "Scientific Calculator", cat: "Tools", href: "demos/calculator.html", desc: "Safe arithmetic calculator with keyboard support." },
+            { title: "Stopwatch & Timer", cat: "Tools", href: "demos/timer.html", desc: "Lap splits and countdown alarm." },
+            { title: "Expense Tracker", cat: "Tools", href: "demos/expenses.html", desc: "Category totals with live SVG bar chart." },
+            { title: "Markdown Previewer", cat: "Tools", href: "demos/markdown.html", desc: "Safe real-time Markdown to HTML preview." },
+            { title: "Regex Tester", cat: "Tools", href: "demos/regex-tester.html", desc: "Interactive pattern tester with match highlights." },
+            { title: "Unit Converter", cat: "Tools", href: "demos/converter.html", desc: "Length, weight, and currency conversion." },
+            { title: "Password Generator", cat: "Tools", href: "demos/password-gen.html", desc: "Web Crypto password generator & strength meter." },
+            { title: "Typing Speed Test", cat: "Tools", href: "demos/typing-test.html", desc: "Live WPM and character accuracy tracker." },
+            { title: "JS Quiz App", cat: "Games", href: "demos/quiz.html", desc: "Core JavaScript quiz with scoring." },
+            { title: "Tic-Tac-Toe AI", cat: "Games", href: "demos/tictactoe.html", desc: "Unbeatable minimax AI opponent." },
+            { title: "Memory Card Match", cat: "Games", href: "demos/memory-game.html", desc: "Flip matching JS syntax pairs." },
+            { title: "Canvas Drawing Pad", cat: "Games", href: "demos/canvas-pad.html", desc: "Freehand drawing with PNG export." },
+            { title: "Sorting Visualizer", cat: "Async", href: "demos/sort-visualizer.html", desc: "Animated Bubble and Insertion Sort." },
+            { title: "Weather Fetch Simulator", cat: "Async", href: "demos/async-weather.html", desc: "Async retries, loading states, and latency log." }
+        ];
+
+        const grid = document.getElementById("grid");
+        const countText = document.getElementById("countText");
+        const searchEl = document.getElementById("search");
+        const catEl = document.getElementById("categoryFilter");
+
+        function render() {
+            const q = searchEl.value.trim().toLowerCase();
+            const cat = catEl.value;
+            const filtered = demos.filter((d) =>
+                (cat === "all" || d.cat === cat) &&
+                (!q || `${d.title} ${d.cat} ${d.desc}`.toLowerCase().includes(q))
+            );
+            grid.innerHTML = filtered
+                .map((d) => `<a class="demo-card" href="${d.href}"><span class="badge">${d.cat}</span><br><strong>${d.title}</strong><p>${d.desc}</p></a>`)
+                .join("");
+            countText.textContent = `Showing ${filtered.length} of ${demos.length} interactive labs`;
+        }
+
+        searchEl.addEventListener("input", render);
+        catEl.addEventListener("change", render);
+        document.getElementById("themeBtn").addEventListener("click", () => {
+            const r = document.documentElement;
+            r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light";
+        });
+        render();
+    </script>
 </body>
 </html>

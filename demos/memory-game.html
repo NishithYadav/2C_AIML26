@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Card Match</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    <style>.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:16px 0;}</style>
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Memory Card Match</h1>
+            <p class="subtitle">Flip pairs of matching JS concept symbols in the fewest moves.</p>
+            
+    <div id="grid" class="mem-grid"></div>
+    <p id="stats" class="output">Moves: 0 · Pairs: 0/8</p>
+    <button id="restart" class="secondary">Shuffle &amp; Restart</button>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const icons = ["{}","[]","=>","&&","||","??","...","()"];
+    let deck = [], flipped = [], matched = 0, moves = 0, locked = false;
+    const grid = document.getElementById("grid"), stats = document.getElementById("stats");
+    function init() {
+        deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        flipped = []; matched = 0; moves = 0; locked = false;
+        grid.innerHTML = "";
+        deck.forEach((sym, i) => {
+            const b = document.createElement("button");
+            b.className = "secondary"; b.style.cssText = "height:72px;font-size:1.3rem;";
+            b.textContent = "?"; b.dataset.idx = i;
+            b.addEventListener("click", () => flip(b, i, sym));
+            grid.appendChild(b);
+        });
+        updateStats();
+    }
+    function updateStats() {
+        stats.textContent = matched === 8 ? `Solved in ${moves} moves!` : `Moves: ${moves} · Pairs: ${matched}/8`;
+    }
+    function flip(btn, idx, sym) {
+        if (locked || flipped.some((f) => f.idx === idx) || btn.disabled) return;
+        btn.textContent = sym; flipped.push({ btn, idx, sym });
+        if (flipped.length === 2) {
+            moves++; locked = true;
+            const [a, b] = flipped;
+            if (a.sym === b.sym) { a.btn.disabled = b.btn.disabled = true; matched++; flipped = []; locked = false; updateStats(); }
+            else setTimeout(() => { a.btn.textContent = b.btn.textContent = "?"; flipped = []; locked = false; updateStats(); }, 600);
+        }
+    }
+    document.getElementById("restart").addEventListener("click", init);
+    init();
+    
+    </script>
+</body>
+</html>

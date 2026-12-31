@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Regex Tester</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Live Regex Tester</h1>
+            <p class="subtitle">Test JavaScript regular expressions and highlight every match inline.</p>
+            
+    <div class="row">
+        <input id="pattern" type="text" value="\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b" style="flex:1;" placeholder="Regex pattern">
+        <input id="flags" type="text" value="g" style="width:70px;" placeholder="flags">
+    </div>
+    <textarea id="sample" rows="5" style="width:100%;">Contact us at nishith@example.com or admin@aiml26.edu for details.</textarea>
+    <p id="regexMeta" class="output"></p>
+    <div id="highlighted" class="code-box"></div>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const esc = (s) => s.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function run() {
+        const pat = document.getElementById("pattern").value;
+        const fl = document.getElementById("flags").value;
+        const text = document.getElementById("sample").value;
+        const meta = document.getElementById("regexMeta");
+        const out = document.getElementById("highlighted");
+        try {
+            const re = new RegExp(pat, fl.includes("g") ? fl : fl + "g");
+            const matches = [...text.matchAll(re)];
+            meta.textContent = `${matches.length} match(es) found.`;
+            meta.className = "output success";
+            let last = 0, html = "";
+            for (const m of matches) {
+                html += esc(text.slice(last, m.index));
+                html += `<mark style="background:#38bdf8;color:#0b1220;padding:0 3px;border-radius:3px;">${esc(m[0])}</mark>`;
+                last = m.index + m[0].length;
+                if (m[0].length === 0) break;
+            }
+            html += esc(text.slice(last));
+            out.innerHTML = html;
+        } catch (e) {
+            meta.textContent = `Invalid regex: ${e.message}`;
+            meta.className = "output error";
+            out.textContent = text;
+        }
+    }
+    ["pattern", "flags", "sample"].forEach((id) => document.getElementById(id).addEventListener("input", run));
+    run();
+    
+    </script>
+</body>
+</html>

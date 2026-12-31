@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch & Countdown Timer</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Stopwatch & Countdown Timer</h1>
+            <p class="subtitle">High-precision stopwatch with lap splits and a countdown alarm.</p>
+            
+    <div class="grid-2">
+        <div class="card-inset">
+            <h3>Stopwatch</h3>
+            <div id="swDisplay" class="big-num">00:00.00</div>
+            <div class="row">
+                <button id="swStart">Start</button>
+                <button id="swLap" class="secondary">Lap</button>
+                <button id="swReset" class="danger">Reset</button>
+            </div>
+            <ul id="laps" class="log-list"></ul>
+        </div>
+        <div class="card-inset">
+            <h3>Countdown Timer</h3>
+            <div id="cdDisplay" class="big-num">00:30</div>
+            <div class="row">
+                <input id="cdSec" type="number" value="30" min="1" style="width:90px;">
+                <button id="cdStart">Start</button>
+                <button id="cdStop" class="secondary">Stop</button>
+            </div>
+            <p id="cdMsg" class="muted"></p>
+        </div>
+    </div>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    let swTimer = null, swElapsed = 0, swStartAt = 0;
+    const swDisp = document.getElementById("swDisplay");
+    const fmtSw = (ms) => {
+        const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000), cs = Math.floor((ms % 1000) / 10);
+        return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(cs).padStart(2,"0")}`;
+    };
+    document.getElementById("swStart").addEventListener("click", (e) => {
+        if (swTimer) { clearInterval(swTimer); swTimer = null; swElapsed += Date.now() - swStartAt; e.target.textContent = "Start"; }
+        else { swStartAt = Date.now(); swTimer = setInterval(() => { swDisp.textContent = fmtSw(swElapsed + Date.now() - swStartAt); }, 25); e.target.textContent = "Pause"; }
+    });
+    document.getElementById("swLap").addEventListener("click", () => {
+        const li = document.createElement("li"); li.textContent = `Lap — ${swDisp.textContent}`;
+        document.getElementById("laps").prepend(li);
+    });
+    document.getElementById("swReset").addEventListener("click", () => {
+        clearInterval(swTimer); swTimer = null; swElapsed = 0; swDisp.textContent = "00:00.00";
+        document.getElementById("swStart").textContent = "Start";
+        document.getElementById("laps").innerHTML = "";
+    });
+    let cdTimer = null, cdLeft = 30;
+    const cdDisp = document.getElementById("cdDisplay"), cdMsg = document.getElementById("cdMsg");
+    const fmtCd = (s) => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+    document.getElementById("cdStart").addEventListener("click", () => {
+        clearInterval(cdTimer); cdMsg.textContent = "";
+        cdLeft = Math.max(1, Number(document.getElementById("cdSec").value) || 30);
+        cdDisp.textContent = fmtCd(cdLeft);
+        cdTimer = setInterval(() => {
+            cdLeft--; cdDisp.textContent = fmtCd(Math.max(0, cdLeft));
+            if (cdLeft <= 0) { clearInterval(cdTimer); cdMsg.textContent = "Time's up!"; }
+        }, 1000);
+    });
+    document.getElementById("cdStop").addEventListener("click", () => clearInterval(cdTimer));
+    
+    </script>
+</body>
+</html>

@@ -139,7 +139,7 @@
                 alt="Shoes">
             <h3>Sports Shoes</h3>
             <p class="price">₹19999</p>
-            <button class="add-btn" onclick="addToCart('Sports Shoes')">
+            <button class="add-btn" onclick="addToCart('Sports Shoes', 19999)">
                 Add to Cart
             </button>
         </div>
@@ -149,7 +149,7 @@
                 alt="Watch">
             <h3>Smart Watch</h3>
             <p class="price">₹27799</p>
-            <button class="add-btn" onclick="addToCart('Smart Watch')">
+            <button class="add-btn" onclick="addToCart('Smart Watch', 27799)">
                 Add to Cart
             </button>
         </div>
@@ -159,7 +159,7 @@
                 alt="Headphones">
             <h3>Headphones</h3>
             <p class="price">₹18499</p>
-            <button class="add-btn" onclick="addToCart('Headphones')">
+            <button class="add-btn" onclick="addToCart('Headphones', 18499)">
                 Add to Cart
             </button>
         </div>
@@ -169,34 +169,66 @@
     <div class="cart">
         <h2>Your Cart</h2>
         <ul id="cartList"></ul>
+        <p id="cartEmpty" style="color:#666; padding:10px 0;">Your cart is empty.</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+            <strong>Total: ₹<span id="cartTotal">0</span></strong>
+            <button class="remove-btn" onclick="clearCart()">Clear Cart</button>
+        </div>
     </div>
 
     <script>
-        let cartCount = 0;
+        const cart = new Map();
 
-        function addToCart(productName) {
-
-            cartCount++;
-            document.getElementById("cartCount").innerText = cartCount;
-
-            let li = document.createElement("li");
-
-            li.innerHTML = `
-        <span>${productName}</span>
-        <button class="remove-btn" onclick="removeItem(this)">
-            Remove
-        </button>
-    `;
-
-            document.getElementById("cartList").appendChild(li);
+        function addToCart(productName, price) {
+            const existing = cart.get(productName);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.set(productName, { price, qty: 1 });
+            }
+            renderCart();
         }
 
-        function removeItem(button) {
+        function removeItem(productName) {
+            const existing = cart.get(productName);
+            if (!existing) return;
+            if (existing.qty > 1) {
+                existing.qty -= 1;
+            } else {
+                cart.delete(productName);
+            }
+            renderCart();
+        }
 
-            button.parentElement.remove();
+        function clearCart() {
+            cart.clear();
+            renderCart();
+        }
 
-            cartCount--;
-            document.getElementById("cartCount").innerText = cartCount;
+        function renderCart() {
+            const list = document.getElementById("cartList");
+            const empty = document.getElementById("cartEmpty");
+            const countEl = document.getElementById("cartCount");
+            const totalEl = document.getElementById("cartTotal");
+
+            list.innerHTML = "";
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            for (const [name, item] of cart.entries()) {
+                totalItems += item.qty;
+                totalPrice += item.price * item.qty;
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <span>${name} &times; ${item.qty} — ₹${(item.price * item.qty).toLocaleString("en-IN")}</span>
+                    <button class="remove-btn" onclick="removeItem('${name}')">Remove 1</button>
+                `;
+                list.appendChild(li);
+            }
+
+            empty.style.display = cart.size === 0 ? "block" : "none";
+            countEl.innerText = totalItems;
+            totalEl.innerText = totalPrice.toLocaleString("en-IN");
         }
     </script>
 

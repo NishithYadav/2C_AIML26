@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Live Previewer</title>
+    <link rel="stylesheet" href="styles/shared.css">
+    
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <h1>Markdown Live Previewer</h1>
+            <p class="subtitle">Safe live HTML preview supporting headings, bold, italic, code, and lists.</p>
+            
+    <div class="grid-2">
+        <textarea id="mdInput" rows="12"># Hello 2C_AIML26!
+
+This is a **live** *Markdown* previewer written in pure `JavaScript`.
+
+## Features
+- Headings (#, ##, ###)
+- **Bold** and *Italic*
+- Inline `code`
+- Safe HTML escaping</textarea>
+        <div id="preview" class="card-inset" style="min-height:240px;"></div>
+    </div>
+    
+            <a class="back-link" href="../index.html">&larr; Back to Dashboard</a>
+        </div>
+    </main>
+    <script>
+
+    const esc = (s) => s.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function renderMd(md) {
+        return esc(md)
+            .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+            .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+            .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+            .replace(/^- (.+)$/gm, "&bull; $1")
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*(.+?)\*/g, "<em>$1</em>")
+            .replace(/`([^`]+)`/g, "<code>$1</code>")
+            .replace(/\n/g, "<br>");
+    }
+    const input = document.getElementById("mdInput");
+    const preview = document.getElementById("preview");
+    const update = () => { preview.innerHTML = renderMd(input.value); };
+    input.addEventListener("input", update);
+    update();
+    
+    </script>
+</body>
+</html>
